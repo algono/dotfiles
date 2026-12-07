@@ -223,3 +223,6 @@ then
   # Set fd alias
   alias fd='fdfind'
 fi
+
+# Alias to install or update garc (a shell script I made for creating git archives with full history)
+alias update-garc='mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/algono/garc/main/garc.sh -o ~/.local/bin/garc && chmod +x ~/.local/bin/garc'
