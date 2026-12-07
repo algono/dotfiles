@@ -6,7 +6,8 @@ sudo apt-get update && \
     bat \
     neofetch \
     zsh zsh-syntax-highlighting zsh-autosuggestions \
-    stow ed
+    stow ed \
+    zip
 
 # Install powerlevel10k (prompt for zsh)
 git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ~/powerlevel10k

@@ -1,24 +1,35 @@
 # Dotfiles
 
 ## Table of contents
-- [Dependencies](#dependencies)
-  - [System Packages](#system-packages)
-    - [Ubuntu](#ubuntu)
-    - [Arch](#arch)
-  - [Git Repositories](#git-repositories)
-  - [Other Packages](#other-packages)
-    - [Cargo](#cargo)
-    - [Go](#go)
-  - [Installation Script](#installation-script)
-    - [Ubuntu](#ubuntu-1)
-    - [Arch](#arch-1)
-  - [Change shell to ZSH (Optional)](#change-shell-to-zsh-optional)
-- [How to clone this repo](#how-to-clone-this-repo)
-  - [Packages needed](#packages-needed)
-    - [Ubuntu](#ubuntu-2)
-    - [Arch](#arch-2)
-  - [Script](#script)
-  - [Explanation](#explanation)
+- [Dotfiles](#dotfiles)
+  - [Table of contents](#table-of-contents)
+  - [Dependencies](#dependencies)
+    - [System Packages](#system-packages)
+      - [Ubuntu](#ubuntu)
+      - [Arch](#arch)
+        - [Pacman](#pacman)
+        - [AUR](#aur)
+    - [Git repositories](#git-repositories)
+    - [Other Packages](#other-packages)
+      - [Cargo](#cargo)
+      - [Scripts](#scripts)
+    - [Installation script](#installation-script)
+      - [Ubuntu](#ubuntu-1)
+        - [Automatic](#automatic)
+        - [Manual](#manual)
+      - [Arch](#arch-1)
+        - [Automatic](#automatic-1)
+        - [Manual](#manual-1)
+    - [Change shell to ZSH (optional)](#change-shell-to-zsh-optional)
+  - [How to clone this repo](#how-to-clone-this-repo)
+    - [Packages needed](#packages-needed)
+      - [Ubuntu](#ubuntu-2)
+      - [Arch](#arch-2)
+    - [Script](#script)
+      - [Automatic](#automatic-2)
+      - [Manual](#manual-2)
+    - [Explanation](#explanation)
+    - [The "find" command didn't work. It told me that some files were going to be overwritten and failed.](#the-find-command-didnt-work-it-told-me-that-some-files-were-going-to-be-overwritten-and-failed)
 
 ## Dependencies
 ### System Packages
@@ -32,6 +43,9 @@
 - cargo *(Ubuntu 20.04 or earlier)*
 - [eza](https://github.com/eza-community/eza) *(Ubuntu 20.10 or later)*
 - [bat](https://github.com/sharkdp/bat)
+- [stow](https://www.gnu.org/software/stow/)
+- [ed](https://www.gnu.org/software/ed/)
+- zip
 
 #### Arch
 ##### Pacman
@@ -44,6 +58,9 @@
 - [zsh-autosuggestions](https://archlinux.org/packages/?name=zsh-autosuggestions)
 - [zsh-theme-powerlevel10k](https://archlinux.org/packages/?name=zsh-theme-powerlevel10k)
 - [zoxide](https://archlinux.org/packages/community/x86_64/zoxide)
+- [stow](https://archlinux.org/packages/?name=stow)
+- [ed](https://archlinux.org/packages/?name=ed)
+- [zip](https://archlinux.org/packages/?name=zip)
 
 ##### AUR
 
@@ -56,6 +73,8 @@
 ### Other Packages
 #### Cargo
 - [eza](https://github.com/eza-community/eza) *(Ubuntu 20.04 or earlier)*
+#### Scripts
+- [garc](https://github.com/algono/garc)
 
 ### Installation script
 #### Ubuntu
@@ -134,6 +153,8 @@ fi
 ed ~/dotfiles/bash/.bashrc < ~/dotfiles/.patches/bashrc-patch.ed
 
 find ~/dotfiles/* -maxdepth 1 -name ".*" -o -type d -prune -printf "%f\n" | xargs /usr/bin/stow -d ~/dotfiles -t ~
+
+mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/algono/garc/main/garc.sh -o ~/.local/bin/garc && chmod +x ~/.local/bin/garc
 ```
 ### Explanation
 > Clone repo in dotfiles directory
@@ -160,11 +181,18 @@ ed ~/dotfiles/bash/.bashrc < ~/dotfiles/.patches/bashrc.patch.ed
 ```
 > Create symlinks for our dotfiles into the home directory
 > (this command matches all non-hidden directories inside the 'dotfiles' folder)
+> *Note: If this command fails, check the ['The "find" command didn't work.'](#the-find-command-didnt-work-it-told-me-that-some-files-were-going-to-be-overwritten-and-failed) section below.*
 ```shell
 find ~/dotfiles/* -maxdepth 1 -name ".*" -o -type d -prune -printf "%f\n" | xargs /usr/bin/stow -d ~/dotfiles -t ~
 ```
 
-### The last command didn't work. It told me that some files were going to be overwritten and failed.
+> Install `garc` into `~/.local/bin` (*Optional*)
+> (this is a script I made that helps you backup your GitHub repositories keeping your Git history)
+```shell
+mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/algono/garc/main/garc.sh -o ~/.local/bin/garc && chmod +x ~/.local/bin/garc
+```
+
+### The "find" command didn't work. It told me that some files were going to be overwritten and failed.
 If you already have some of the files from this repo, the last command will warn you and won't run.
 
 `Stow` does not have any option to overwrite files, so you can either **make backups** of these files *(example: `mv .dotfile .dotfile.bak`)*, or just **delete them**, and then re-run the last command.

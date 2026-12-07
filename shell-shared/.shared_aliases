@@ -223,8 +223,3 @@ then
   # Set fd alias
   alias fd='fdfind'
 fi
-
-# Custom git-related command to archive repos (synced from algono/garc)
-if [ -f "$DOTFILES_DIR/shell-shared/garc.sh" ]; then
-  . "$DOTFILES_DIR/shell-shared/garc.sh"
-fi

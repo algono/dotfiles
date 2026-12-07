@@ -10,7 +10,8 @@ sudo pacman -Sy && \
     zsh \
     zsh-syntax-highlighting zsh-autosuggestions \
     zsh-theme-powerlevel10k \
-    stow ed
+    stow ed \
+    zip
 
 # This helper function tries to use paru as AUR helper.
 # If paru is not available or the command fails, it tries to use yay as fallback.
