@@ -4,16 +4,16 @@
 export EDITOR=vim
 
 # Add local binaries to PATH
-[ ! -d "$HOME/.local/bin" ] || PATH=$PATH:"$HOME/.local/bin"
+[ ! -d "$HOME/.local/bin" ] || PATH="$HOME/.local/bin:$PATH"
 
 # Add cargo binaries to PATH
-[ ! -d "$HOME/.cargo/bin" ] || PATH=$PATH:"$HOME/.cargo/bin"
+[ ! -d "$HOME/.cargo/bin" ] || PATH="$HOME/.cargo/bin:$PATH"
 
 # Add ghcup binaries to PATH
-[ ! -d "$HOME/.ghcup/bin" ] || PATH="$HOME/.ghcup/bin":$PATH
+[ ! -d "$HOME/.ghcup/bin" ] || PATH="$HOME/.ghcup/bin:$PATH"
 
 # Add cabal binaries to PATH
-[ ! -d "$HOME/.cabal/bin" ] || PATH=$PATH:"$HOME/.cabal/bin"
+[ ! -d "$HOME/.cabal/bin" ] || PATH="$HOME/.cabal/bin:$PATH"
 
 # Load nvm environment variables
 export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
