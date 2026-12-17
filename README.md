@@ -177,7 +177,7 @@ fi
 ```
 > Use the *ed* command to apply the relevant changes to the custom *.bashrc* file (Note: You should backup `~/.bashrc` first if you have that file, as this method has not been extensively tested and it could break it)
 ```shell
-ed ~/dotfiles/bash/.bashrc < ~/dotfiles/.patches/bashrc.patch.ed
+ed ~/dotfiles/bash/.bashrc < ~/dotfiles/.patches/bashrc-patch.ed
 ```
 > Create symlinks for our dotfiles into the home directory
 > (this command matches all non-hidden directories inside the 'dotfiles' folder)
