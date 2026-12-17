@@ -101,7 +101,7 @@ _fcp_is_passthrough() {
         if [ "$_saw_cmd" -eq 0 ] && [ "$_saw_file" -eq 0 ]; then
           case "$_arg" in
             send) _saw_cmd=1 ;;
-            list|forget|help) return 0 ;;
+            list|forget|help|routes|config|completions|install-menu|uninstall-menu) return 0 ;;
             *) _saw_file=1 ;;
           esac
         else
@@ -214,7 +214,7 @@ _fcp_exec_win() {
       rm -f "$_tmp_win"
       return 1
     fi
-    "$_win_bin" "$@" < "$_tmp_win"
+    FERRICP_FORCE_PROGRESS=1 WSLENV="${WSLENV:+$WSLENV:}FERRICP_FORCE_PROGRESS" "$_win_bin" "$@" < "$_tmp_win"
     _rc=$?
     rm -f "$_tmp_win"
     return "$_rc"
