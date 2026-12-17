@@ -220,7 +220,7 @@ _fcp_exec_win() {
     return "$_rc"
   fi
 
-  "$_win_bin" "$@"
+  FERRICP_FORCE_PROGRESS=1 WSLENV="${WSLENV:+$WSLENV:}FERRICP_FORCE_PROGRESS" "$_win_bin" "$@"
 }
 
 # --- Public commands ---
