@@ -30,6 +30,7 @@
       - [Manual](#manual-2)
     - [Explanation](#explanation)
     - [The "find" command didn't work. It told me that some files were going to be overwritten and failed.](#the-find-command-didnt-work-it-told-me-that-some-files-were-going-to-be-overwritten-and-failed)
+  - [WSL Extras (optional)](#wsl-extras-optional)
 
 ## Dependencies
 ### System Packages
@@ -196,3 +197,10 @@ mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/algono/gar
 If you already have some of the files from this repo, the last command will warn you and won't run.
 
 `Stow` does not have any option to overwrite files, so you can either **make backups** of these files *(example: `mv .dotfile .dotfile.bak`)*, or just **delete them**, and then re-run the last command.
+
+## WSL Extras (optional)
+
+- **`shell-shared/ferricp_wsl_integration.sh`**: POSIX shell helpers (`fcpw` and `fcpa`) sourced automatically from `.shared_aliases` only when running inside WSL (`WSL_DISTRO_NAME` is set).
+  - `fcpw`: forwards calls to Windows `ferricp.exe` (converting Linux paths via `wslpath` so UNC/network destinations keep working without syncing routes). Exits with code `1` if `ferricp.exe` is not found.
+  - `fcpa`: runs WSL `ferricp` first (if installed) and then Windows `ferricp.exe` (if installed), warning if only one is missing and exiting with code `1` only if neither is found.
+  - Requires `wslpath` and at least one of `ferricp` (Linux `PATH`) or `ferricp.exe` (Windows `PATH`).

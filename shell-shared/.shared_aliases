@@ -226,3 +226,8 @@ fi
 
 # Alias to install or update garc (a shell script I made for creating git archives with full history)
 alias update-garc='mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/algono/garc/main/garc.sh -o ~/.local/bin/garc && chmod +x ~/.local/bin/garc'
+
+# WSL Integration for ferricp (it allows sending files from WSL to a Windows install of ferricp as well)
+if [ -n "${WSL_DISTRO_NAME:-}" ] && [ -r "$DOTFILES_DIR/shell-shared/ferricp_wsl_integration.sh" ]; then
+  . "$DOTFILES_DIR/shell-shared/ferricp_wsl_integration.sh"
+fi
