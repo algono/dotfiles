@@ -227,7 +227,21 @@ fi
 # Alias to install or update garc (a shell script I made for creating git archives with full history)
 alias update-garc='mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/algono/garc/main/garc.sh -o ~/.local/bin/garc && chmod +x ~/.local/bin/garc'
 
+# ferricp (fcp) shell completions
+# (we could also add completions for ferricp (both ferricp and fcp are aliases for the same program), but I mostly use fcp in practice since it's shorter, so I only added completions for fcp)
+if exists fcp; then
+  case "$-" in
+    *i*)
+      if [ -n "${BASH_VERSION:-}" ]; then
+        eval "$(fcp completions bash)"
+      elif [ -n "${ZSH_VERSION:-}" ] && command -v compdef >/dev/null 2>&1; then
+        eval "$(fcp completions zsh)"
+      fi
+      ;;
+  esac
+fi
+
 # WSL Integration for ferricp (it allows sending files from WSL to a Windows install of ferricp as well)
-if [ -n "${WSL_DISTRO_NAME:-}" ] && [ -r "$DOTFILES_DIR/shell-shared/ferricp_wsl_integration.sh" ]; then
+if [ -n "${WSL_DISTRO_NAME:-}" ] && [ -r "$DOTFILES_DIR/shell-shared/ferricp_wsl_integration.sh" ] && { exists ferricp || exists ferricp.exe; }; then
   . "$DOTFILES_DIR/shell-shared/ferricp_wsl_integration.sh"
 fi

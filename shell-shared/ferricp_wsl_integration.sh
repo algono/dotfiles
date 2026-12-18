@@ -2,54 +2,6 @@
 
 # --- Internal helpers for ferricp in WSL ---
 
-# Find Linux ferricp only in $PATH entries that are NOT under /mnt/*
-_fcp_find_linux() {
-  _rest="$PATH:"
-  while [ -n "$_rest" ]; do
-    _dir="${_rest%%:*}"
-    _rest="${_rest#*:}"
-    [ -n "$_dir" ] || continue
-    case "$_dir" in
-      /mnt/*) continue ;;
-    esac
-    if [ -f "$_dir/ferricp" ] && [ -x "$_dir/ferricp" ]; then
-      printf '%s\n' "$_dir/ferricp"
-      return 0
-    fi
-  done
-  return 1
-}
-
-# Find Windows ferricp.exe only under /mnt/<drive>/* (Scoop or other installers),
-# falling back to cmd.exe/where if appendWindowsPath=false in /etc/wsl.conf
-_fcp_find_win() {
-  _rest="$PATH:"
-  while [ -n "$_rest" ]; do
-    _dir="${_rest%%:*}"
-    _rest="${_rest#*:}"
-    [ -n "$_dir" ] || continue
-    case "$_dir" in
-      /mnt/[a-zA-Z]/*)
-        if [ -f "$_dir/ferricp.exe" ] && [ -x "$_dir/ferricp.exe" ]; then
-          printf '%s\n' "$_dir/ferricp.exe"
-          return 0
-        fi
-        ;;
-    esac
-  done
-  if command -v cmd.exe >/dev/null 2>&1 && command -v wslpath >/dev/null 2>&1; then
-    _win_path=$(cmd.exe /d /c "where ferricp.exe" </dev/null 2>/dev/null | head -n 1 | tr -d '\r')
-    if [ -n "$_win_path" ]; then
-      _wsl_exe=$(wslpath -u "$_win_path" 2>/dev/null)
-      if [ -n "$_wsl_exe" ] && [ -f "$_wsl_exe" ] && [ -x "$_wsl_exe" ]; then
-        printf '%s\n' "$_wsl_exe"
-        return 0
-      fi
-    fi
-  fi
-  return 1
-}
-
 # Convert Linux paths (absolute or relative) to Windows; leave C:\, C:/ and \\server\share as-is
 _fcp_to_win_path() {
   _p="$1"
@@ -227,7 +179,7 @@ _fcp_exec_win() {
 
 # fcpw: run only Windows ferricp.exe (exit 1 if missing)
 fcpw() { (
-  _win_bin=$(_fcp_find_win)
+  _win_bin=$(command -v ferricp.exe 2>/dev/null)
   if [ -z "$_win_bin" ]; then
     printf '%s\n' "fcpw: error: ferricp.exe not found on Windows PATH." >&2
     exit 1
@@ -250,8 +202,8 @@ fcpw() { (
 
 # fcpa: run WSL ferricp (if installed) followed by Windows ferricp.exe (if installed)
 fcpa() { (
-  _linux_bin=$(_fcp_find_linux)
-  _win_bin=$(_fcp_find_win)
+  _linux_bin=$(command -v ferricp 2>/dev/null)
+  _win_bin=$(command -v ferricp.exe 2>/dev/null)
 
   if [ -z "$_linux_bin" ] && [ -z "$_win_bin" ]; then
     printf '%s\n' "fcpa: error: neither WSL ferricp nor Windows ferricp.exe was found." >&2
@@ -299,3 +251,19 @@ fcpa() { (
   [ "$_rc_linux" -ne 0 ] && exit "$_rc_linux"
   exit "$_rc_win"
 ); }
+
+# --- Completions for fcpw and fcpa (reuses fcp completion if already loaded) ---
+case "$-" in
+  *i*)
+    if [ -n "${BASH_VERSION:-}" ]; then
+      # shellcheck disable=SC3044
+      _fcp_spec=$(complete -p fcp 2>/dev/null || true)
+      case "$_fcp_spec" in
+        *" fcp") eval "${_fcp_spec% fcp} fcpw fcpa" ;;
+      esac
+      unset _fcp_spec
+    elif [ -n "${ZSH_VERSION:-}" ] && command -v compdef >/dev/null 2>&1 && command -v _fcp >/dev/null 2>&1; then
+      compdef _fcp fcpw fcpa
+    fi
+    ;;
+esac
