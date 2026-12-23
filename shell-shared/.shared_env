@@ -15,6 +15,12 @@ export EDITOR=vim
 # Add cabal binaries to PATH
 [ ! -d "$HOME/.cabal/bin" ] || PATH="$HOME/.cabal/bin:$PATH"
 
+# npm-global binaries
+[ ! -d "$HOME/.npm-global/bin" ] || PATH="$HOME/.npm-global/bin:$PATH"
+
+# opencode
+[ ! -d "$HOME/.opencode/bin" ] || PATH="$HOME/.opencode/bin:$PATH"
+
 # Load nvm environment variables
 export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
 
