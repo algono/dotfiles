@@ -1,4 +1,4 @@
-#!/bin/sh
+# Shared aliases for bash/zsh
 
 exists ()
 {
@@ -31,8 +31,14 @@ ex ()
   fi
 }
 
-# ls aliases
-alias ls='exa --color=always --group-directories-first'
+# ls aliases (use eza/exa with auto colors, except inside VS Code's bash used by agents like Cline)
+if [ -z "${BASH_VERSION:-}" ] || [ "${TERM_PROGRAM:-}" != "vscode" ]; then
+  if exists eza; then
+    alias ls='eza --color=auto --group-directories-first'
+  elif exists exa; then
+    alias ls='exa --color=auto --group-directories-first'
+  fi
+fi
 alias l='ls -lah'
 alias la='ls -la'
 alias ll='ls -l'
