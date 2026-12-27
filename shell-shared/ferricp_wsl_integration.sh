@@ -5,6 +5,7 @@
 # Convert Linux paths (absolute or relative) to Windows; leave C:\, C:/ and \\server\share as-is
 _fcp_to_win_path() {
   _p="$1"
+  # shellcheck disable=SC1003
   case "$_p" in
     [a-zA-Z]:/* | [a-zA-Z]:'\'* | '\\'*)
       printf '%s\n' "$_p"
@@ -34,8 +35,28 @@ _fcp_convert_stdin() {
   done < "$_in"
 }
 
+# Check whether $2 appears under clap's "Commands:" section in "$1 --help"
+_fcp_is_subcommand() {
+  _bin="$1"
+  _cmd="$2"
+  case "$_cmd" in
+    ""|-*|*/*|*\\*) return 1 ;;
+  esac
+  "$_bin" --help 2>/dev/null | tr -d '\r' | awk -v target="$_cmd" '
+    /^Commands:/ { in_cmds = 1; next }
+    in_cmds && /^$/ { exit 1 }
+    in_cmds && /^[^ ]/ { exit 1 }
+    in_cmds && /^  [^ ]/ {
+      if ($1 == target) { found = 1; exit 0 }
+    }
+    END { exit(found ? 0 : 1) }
+  '
+}
+
 # Detect subcommands or flags that take no source file and do not read stdin
 _fcp_is_passthrough() {
+  _probe_bin="$1"
+  shift
   _expect_val=0
   _saw_cmd=0
   _saw_file=0
@@ -51,11 +72,13 @@ _fcp_is_passthrough() {
       -*) ;;
       *)
         if [ "$_saw_cmd" -eq 0 ] && [ "$_saw_file" -eq 0 ]; then
-          case "$_arg" in
-            send) _saw_cmd=1 ;;
-            list|forget|help|routes|config|completions|install-menu|uninstall-menu) return 0 ;;
-            *) _saw_file=1 ;;
-          esac
+          if [ "$_arg" = "send" ]; then
+            _saw_cmd=1
+          elif _fcp_is_subcommand "$_probe_bin" "$_arg"; then
+            return 0
+          else
+            _saw_file=1
+          fi
         else
           _saw_file=1
         fi
@@ -96,9 +119,10 @@ _fcp_needs_stdin() {
 _fcp_exec_win() {
   _win_bin="$1"
   _stdin_file="$2"
-  shift 2
+  _passthrough="$3"
+  shift 3
 
-  if _fcp_is_passthrough "$@"; then
+  if [ "$_passthrough" -eq 1 ]; then
     "$_win_bin" "$@"
     return $?
   fi
@@ -189,15 +213,20 @@ fcpw() { (
     exit 1
   fi
 
+  _passthrough=0
+  if _fcp_is_passthrough "$_win_bin" "$@"; then
+    _passthrough=1
+  fi
+
   _tmp_in=""
   trap 'if [ -n "$_tmp_in" ]; then rm -f "$_tmp_in"; fi' EXIT INT TERM
 
-  if ! _fcp_is_passthrough "$@" && _fcp_needs_stdin "$@"; then
+  if [ "$_passthrough" -eq 0 ] && _fcp_needs_stdin "$@"; then
     _tmp_in=$(mktemp) || exit 1
     cat > "$_tmp_in" || exit 1
   fi
 
-  _fcp_exec_win "$_win_bin" "$_tmp_in" "$@"
+  _fcp_exec_win "$_win_bin" "$_tmp_in" "$_passthrough" "$@"
 ); }
 
 # fcpa: run WSL ferricp (if installed) followed by Windows ferricp.exe (if installed)
@@ -221,10 +250,16 @@ fcpa() { (
     [ -n "$_linux_bin" ] || exit 1
   fi
 
+  _probe_bin="${_win_bin:-$_linux_bin}"
+  _passthrough=0
+  if _fcp_is_passthrough "$_probe_bin" "$@"; then
+    _passthrough=1
+  fi
+
   _tmp_in=""
   trap 'if [ -n "$_tmp_in" ]; then rm -f "$_tmp_in"; fi' EXIT INT TERM
 
-  if ! _fcp_is_passthrough "$@" && _fcp_needs_stdin "$@"; then
+  if [ "$_passthrough" -eq 0 ] && _fcp_needs_stdin "$@"; then
     _tmp_in=$(mktemp) || exit 1
     cat > "$_tmp_in" || exit 1
   fi
@@ -244,7 +279,7 @@ fcpa() { (
 
   if [ -n "$_win_bin" ]; then
     printf '%s\n' "[fcpa] -> Windows" >&2
-    _fcp_exec_win "$_win_bin" "$_tmp_in" "$@"
+    _fcp_exec_win "$_win_bin" "$_tmp_in" "$_passthrough" "$@"
     _rc_win=$?
   fi
 
